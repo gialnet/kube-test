@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# Si llegan commits nuevos a un PR, cancela la ejecución anterior.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    # Este nombre es el que se elige como check obligatorio en GitHub.
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25' # igual que java.version en pom.xml
+          cache: maven
+
+      - name: Compilar y ejecutar los tests
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      - name: Guardar los informes si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-tests
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 7
