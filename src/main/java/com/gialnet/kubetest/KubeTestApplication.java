@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class KubeTestApplication {
 
-    public static void main(String[] args) {
+     static void main(String[] args) {
         SpringApplication.run(KubeTestApplication.class, args);
     }
 
